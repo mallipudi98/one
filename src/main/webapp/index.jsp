@@ -178,10 +178,19 @@ html[data-theme="dark"] .footer-col a,html[data-theme="dark"] .footer-about p,ht
 }
 @media(max-width:390px){.brand{font-size:19px}.categories{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}.benefit{align-items:flex-start}.hero h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* New-customer welcome offer: prominent, rich-text announcement */
+.promo-announcement{min-height:62px;display:flex;align-items:center;justify-content:center;gap:15px;padding:10px 20px;flex-wrap:wrap;background:linear-gradient(105deg,#123b2b,#205b40 58%,#163b2c);color:#f5fff6;letter-spacing:0}
+.promo-kicker{font-size:9px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#c6e9ce;border:1px solid #ffffff45;border-radius:30px;padding:6px 10px}
+.promo-headline{font:800 clamp(20px,2.4vw,29px)/1 Manrope,sans-serif;letter-spacing:-1.1px;color:#fff}
+.promo-detail{font-size:13px;font-weight:600;color:#e1f2e4}
+.promo-link{display:inline-flex;align-items:center;gap:8px;margin-left:5px;padding:9px 13px;border-radius:8px;background:#d7f0d9;color:#17452f;font-size:10px;font-weight:800;transition:transform .2s,background .2s}
+.promo-link:hover{transform:translateY(-2px);background:#fff}
+@media(max-width:600px){.promo-announcement{gap:8px 11px;min-height:72px;padding:11px 12px}.promo-kicker{font-size:8px}.promo-headline{font-size:23px}.promo-detail{font-size:11px}.promo-link{padding:8px 10px;font-size:9px}}
 </style>
 </head>
 <body>
-<div class="announcement"><span>THE NEXUS EDIT</span> &nbsp; Thoughtful finds, easy shopping and secure payments <b>· Shop the edit</b></div>
+<div class="announcement promo-announcement"><span class="promo-kicker">WELCOME OFFER</span><strong class="promo-headline">70% OFF NOW</strong><span class="promo-detail">for new customers</span><a href="#products" class="promo-link">Shop now <i class="fa-solid fa-arrow-right"></i></a></div>
 <header><div class="container header">
 <button class="icon-btn menu" id="menuToggle" aria-label="Toggle navigation"><i class="fa-solid fa-bars"></i></button>
 <a class="brand" href="#top"><i class="fa-solid fa-n"></i><span>Nexus<em>Shop.</em></span></a>
