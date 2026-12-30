@@ -28,6 +28,6 @@ Keep the server-side price list in `CreatePaymentOrderServlet.java` synchronized
 
 Do not use live credentials until the business account and production deployment are ready.
 
-## Production follow-up
+See [NOTIFICATIONS.md](NOTIFICATIONS.md) for SMTP receipt and Twilio SMS OTP configuration.\n\n## Production follow-up
 
 This is a starter integration: it does not yet persist orders in a database, implement fulfilment/refunds, or reconcile signed webhooks. Payment orders are temporarily associated with the HTTP session. A payment with `authorized` status is not captured; capture it before fulfilling goods. Production should persist order/payment state and reconcile through signed webhooks. Enforce HTTPS.
