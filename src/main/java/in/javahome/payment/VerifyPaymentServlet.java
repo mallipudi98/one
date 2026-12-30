@@ -3,6 +3,7 @@ package in.javahome.payment;
 import com.razorpay.Payment;
 import com.razorpay.RazorpayClient;
 import com.razorpay.Utils;
+import in.javahome.notification.EmailNotificationService;
 import org.json.JSONObject;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -36,8 +37,20 @@ public class VerifyPaymentServlet extends HttpServlet {
             int amount=payment.get("amount");
             if(!orderId.equals(fetchedOrder)||amount!=expected||!"INR".equals(currency))throw new IllegalArgumentException("Payment details do not match this order.");
             if(!"captured".equals(status)&&!"authorized".equals(status))throw new IllegalArgumentException("Payment is not in a successful state.");
+            String customerEmail = null;
+            @SuppressWarnings("unchecked") Map<String,String> emails=(Map<String,String>)session.getAttribute("nexusPaymentEmails");
+            if(emails!=null){synchronized(emails){customerEmail=emails.remove(orderId);}}
             synchronized(orders){orders.remove(orderId);}
-            res.getWriter().write(new JSONObject().put("verified",true).put("paymentStatus",status).put("paymentId",paymentId).toString());
+            JSONObject response=new JSONObject().put("verified",true).put("paymentStatus",status).put("paymentId",paymentId).put("emailSent",false);
+            if("captured".equals(status)&&customerEmail!=null){
+                try{
+                    EmailNotificationService.sendOrderReceipt(customerEmail,paymentId,amount);
+                    response.put("emailSent",true);
+                }catch(Exception mailError){
+                    getServletContext().log("Payment verified, but receipt email could not be sent",mailError);
+                }
+            }
+            res.getWriter().write(response.toString());
         }catch(IllegalArgumentException e){res.setStatus(400);res.getWriter().write(new JSONObject().put("verified",false).put("error",e.getMessage()).toString());}
         catch(Exception e){getServletContext().log("Unable to verify Razorpay payment",e);res.setStatus(502);res.getWriter().write(new JSONObject().put("verified",false).put("error","Unable to verify payment. Contact support before retrying.").toString());}
     }
