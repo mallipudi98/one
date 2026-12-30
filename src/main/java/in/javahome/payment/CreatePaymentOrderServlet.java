@@ -30,7 +30,10 @@ public class CreatePaymentOrderServlet extends HttpServlet {
             StringBuilder raw=new StringBuilder();BufferedReader reader=req.getReader();String line;
             while((line=reader.readLine())!=null&&raw.length()<10000)raw.append(line);
             if(raw.length()>=10000)throw new IllegalArgumentException("Cart request is too large.");
-            JSONArray items=new JSONObject(raw.toString()).optJSONArray("items");
+            JSONObject request=new JSONObject(raw.toString());
+            String customerEmail=request.optString("email","").trim();
+            if(!customerEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))throw new IllegalArgumentException("Enter a valid email address for your payment receipt.");
+            JSONArray items=request.optJSONArray("items");
             if(items==null||items.length()==0||items.length()>8)throw new IllegalArgumentException("Your cart is empty or invalid.");
             int total=0;Map<Integer,Integer> checked=new HashMap<Integer,Integer>();
             for(int i=0;i<items.length();i++){
@@ -48,6 +51,9 @@ public class CreatePaymentOrderServlet extends HttpServlet {
             @SuppressWarnings("unchecked") Map<String,Integer> orders=(Map<String,Integer>)session.getAttribute("nexusPaymentOrders");
             if(orders==null){orders=new HashMap<String,Integer>();session.setAttribute("nexusPaymentOrders",orders);}
             synchronized(orders){orders.put(orderId,total);}
+            @SuppressWarnings("unchecked") Map<String,String> emails=(Map<String,String>)session.getAttribute("nexusPaymentEmails");
+            if(emails==null){emails=new HashMap<String,String>();session.setAttribute("nexusPaymentEmails",emails);}
+            synchronized(emails){emails.put(orderId,customerEmail);}
             res.getWriter().write(new JSONObject().put("keyId",key).put("orderId",orderId).put("amount",total).put("currency","INR").toString());
         }catch(IllegalArgumentException e){res.setStatus(400);res.getWriter().write(new JSONObject().put("error",e.getMessage()).toString());}
         catch(Exception e){getServletContext().log("Unable to create Razorpay order",e);res.setStatus(502);res.getWriter().write(new JSONObject().put("error","Unable to start payment. Please try again.").toString());}
