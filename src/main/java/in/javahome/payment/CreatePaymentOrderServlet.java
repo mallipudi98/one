@@ -33,6 +33,11 @@ public class CreatePaymentOrderServlet extends HttpServlet {
             JSONObject request=new JSONObject(raw.toString());
             String customerEmail=request.optString("email","").trim();
             if(!customerEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"))throw new IllegalArgumentException("Enter a valid email address for your payment receipt.");
+            String customerPhone=request.optString("phone","").trim();
+            if(!customerPhone.isEmpty()){
+                HttpSession current=req.getSession(false);
+                if(current==null||!customerPhone.equals(current.getAttribute("nexusVerifiedPhone")))throw new IllegalArgumentException("Verify your mobile number with the SMS code before paying.");
+            }
             JSONArray items=request.optJSONArray("items");
             if(items==null||items.length()==0||items.length()>8)throw new IllegalArgumentException("Your cart is empty or invalid.");
             int total=0;Map<Integer,Integer> checked=new HashMap<Integer,Integer>();
